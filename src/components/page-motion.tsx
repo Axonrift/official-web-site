@@ -195,7 +195,9 @@ export function PageMotion({ children }: { children: ReactNode }) {
                   clearProps: "transform,opacity",
                   scrollTrigger: {
                     trigger: element,
-                    start: "top 88%",
+                    // clamp() keeps the start reachable for elements near the
+                    // very end of the page.
+                    start: "clamp(top 88%)",
                     once: true,
                   },
                 }),

@@ -10,7 +10,7 @@ import { Services } from "@/components/home/services";
 import { PageMotion } from "@/components/page-motion";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { contactEmail } from "@/content/home";
+import { contactEmail, contactLocation, contactPhone } from "@/content/home";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -42,6 +42,12 @@ const structuredData = {
       url: site.url,
       logo: new URL(site.logo, site.url).href,
       email: contactEmail,
+      telephone: contactPhone.tel,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: contactLocation.locality,
+        addressCountry: contactLocation.countryCode,
+      },
     },
     {
       "@type": "WebSite",

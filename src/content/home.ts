@@ -65,6 +65,18 @@ export const product = {
 
 export const contactEmail = "contact@axonrift.com";
 
+export const contactPhone = {
+  display: "+94 71 398 9527",
+  tel: "+94713989527",
+  whatsapp: "https://wa.me/94713989527",
+};
+
+export const contactLocation = {
+  locality: "Maharagama",
+  country: "Sri Lanka",
+  countryCode: "LK",
+};
+
 export const inquiryTopics = [
   ...services.map(({ id, topic, inquiryLabel, icon }) => ({
     id,

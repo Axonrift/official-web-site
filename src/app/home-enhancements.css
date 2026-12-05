@@ -1398,19 +1398,34 @@
   line-height: 1.7;
 }
 
-/* The footer closes the story with navigation and a full-width wordmark. */
+/* The footer closes the story with navigation, contact details and the
+   wordmark, filling one screen. Vertical spacing uses svh so the whole footer
+   fits on shorter laptop screens too. */
 .site-footer {
   margin-top: var(--section-space);
-  padding-top: 76px;
+  padding-top: clamp(40px, 7svh, 76px);
   border-top: 1px solid var(--border);
   background:
     radial-gradient(ellipse at 10% 0, rgb(49 215 255 / 4%), transparent 55%),
     #0c141a;
+  /* Fill one screen; svh keeps it stable as mobile browser bars show/hide. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.site-footer > .wrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
 }
 
 .footer-top {
   display: grid;
+  flex: 1;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr);
+  align-content: start;
   gap: 90px;
 }
 
@@ -1423,6 +1438,74 @@
 
 .footer-invitation .button {
   margin-top: 32px;
+}
+
+/* One panel inside the content column: the wordmark on the left, contact
+   details and social links on the right behind a divider. */
+.footer-brand {
+  --brand-gap: clamp(28px, 4vw, 56px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--brand-gap);
+  margin-top: clamp(32px, 6svh, 76px);
+  padding: clamp(20px, 3vw, 40px);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background:
+    radial-gradient(ellipse at 90% 0, rgb(49 215 255 / 6%), transparent 60%),
+    color-mix(in srgb, var(--surface) 55%, transparent);
+}
+
+.footer-brand-aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  align-self: stretch;
+  gap: 24px;
+  padding-left: var(--brand-gap);
+  border-left: 1px solid var(--border);
+}
+
+.footer-contact {
+  display: grid;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 15px;
+  font-style: normal;
+}
+
+.footer-contact p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.footer-contact svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--subtle);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.footer-contact a {
+  color: var(--muted);
+  transition: color 200ms ease;
+}
+
+.footer-contact a:is(:hover, :focus-visible) {
+  color: var(--brand-accent);
+}
+
+.footer-contact span {
+  color: var(--subtle);
 }
 
 .footer-links {
@@ -1459,12 +1542,8 @@
 
 .footer-wordmark {
   display: flex;
-  justify-content: center;
   align-items: center;
-  margin-top: 76px;
-  margin-inline: auto;
   border-radius: 12px;
-  text-align: center;
 }
 
 .footer-wordmark .wordmark {
@@ -1472,7 +1551,6 @@
   max-width: 100%;
   height: auto;
   display: block;
-  margin-inline: auto;
 }
 
 .footer-bottom {
@@ -1481,9 +1559,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 20px;
-  min-height: 106px;
-  margin-top: 36px;
-  border-top: 1px solid var(--border);
+  min-height: clamp(72px, 10svh, 106px);
+  margin-top: 8px;
   color: var(--subtle);
   font-size: 12px;
 }
@@ -1915,7 +1992,7 @@
     font-size: 14px;
   }
 
-  .footer-wordmark {
+  .footer-brand {
     margin-top: 60px;
   }
 }
@@ -2189,14 +2266,23 @@
     margin-bottom: 16px;
   }
 
-  .footer-wordmark {
+  .footer-brand {
+    grid-template-columns: 1fr;
+    row-gap: 24px;
     margin-top: 50px;
+  }
+
+  .footer-brand-aside {
+    padding-top: 24px;
+    padding-left: 0;
+    border-top: 1px solid var(--border);
+    border-left: 0;
   }
 
   .footer-bottom {
     gap: 16px;
     min-height: 105px;
-    margin-top: 28px;
+    margin-top: 8px;
     padding-block: 24px;
   }
 
