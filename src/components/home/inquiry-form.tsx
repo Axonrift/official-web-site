@@ -48,14 +48,7 @@ export function InquiryForm() {
     const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID?.trim();
     const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID?.trim();
     const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY?.trim();
-
-    if (!serviceId || !templateId || !publicKey) {
-      setSendState("error");
-      setSendStatus(
-        `Please email us directly at ${contactEmail} while the contact form is unavailable.`,
-      );
-      return;
-    }
+    const emailConfigured = Boolean(serviceId && templateId && publicKey);
 
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
@@ -64,6 +57,7 @@ export function InquiryForm() {
     const message = String(form.get("message") ?? "").trim();
     const company = String(form.get("company") ?? "").trim();
     const budget = String(form.get("budget") ?? "").trim();
+    const currency = budget ? String(form.get("currency") ?? "USD") : "";
     const selected = form.getAll("services");
     const selectedTopics = inquiryTopics.filter(({ id }) => selected.includes(id));
     const services = selectedTopics.map(({ topic }) => topic);
@@ -80,32 +74,57 @@ export function InquiryForm() {
     const timeout = window.setTimeout(() => controller.abort(), 15000);
 
     try {
-      const response = await fetch(
-        "https://api.emailjs.com/api/v1.0/email/send",
-        {
+      const deliveries: Promise<boolean>[] = [
+        fetch("/api/inquiry-telegram", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           signal: controller.signal,
           body: JSON.stringify({
-            service_id: serviceId,
-            template_id: templateId,
-            user_id: publicKey,
-            template_params: {
-              name,
-              email,
-              from_name: name,
-              reply_to: email,
-              company: company || "Not specified",
-              currency: budget ? String(form.get("currency") ?? "USD") : "",
-              budget: budget || "Not specified",
-              services: services.length ? services.join(", ") : "Not specified",
-              message,
-            },
+            name,
+            email,
+            company,
+            currency,
+            budget,
+            services,
+            message,
           }),
-        },
-      );
+        })
+          .then((res) => res.ok)
+          .catch(() => false),
+      ];
 
-      if (!response.ok) throw new Error("EmailJS request failed");
+      if (emailConfigured) {
+        deliveries.push(
+          fetch("https://api.emailjs.com/api/v1.0/email/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+              service_id: serviceId,
+              template_id: templateId,
+              user_id: publicKey,
+              template_params: {
+                name,
+                email,
+                from_name: name,
+                reply_to: email,
+                company: company || "Not specified",
+                currency,
+                budget: budget || "Not specified",
+                services: services.length ? services.join(", ") : "Not specified",
+                message,
+              },
+            }),
+          })
+            .then((res) => res.ok)
+            .catch(() => false),
+        );
+      }
+
+      const results = await Promise.all(deliveries);
+      if (!results.some(Boolean)) {
+        throw new Error("All inquiry delivery channels failed");
+      }
 
       formElement.reset();
       setTopics([]);
