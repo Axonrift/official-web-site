@@ -2308,10 +2308,7 @@ dialog.mobile-menu-dialog[open]:where(:not([data-closing]))::backdrop {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  color: rgba(165, 204, 220, 0.059);
-  mask-image: radial-gradient(ellipse 100% 92% at 6% 6%,
-      #000 45%,
-      transparent 98%);
+  color: rgba(165, 204, 220, 0.088);
 }
 
 .mobile-menu-art svg {
@@ -2324,6 +2321,8 @@ dialog.mobile-menu-dialog[open]:where(:not([data-closing]))::backdrop {
   stroke: currentColor;
   stroke-width: 1.5;
   overflow: visible;
+  -webkit-mask-image: linear-gradient(to bottom, #000 22%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 22%, transparent 100%);
 }
 
 .mobile-menu-shell {
@@ -2422,6 +2421,8 @@ dialog.mobile-menu-dialog[open]:where(:not([data-closing]))::backdrop {
 }
 
 .mobile-menu-item a {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
@@ -2429,6 +2430,17 @@ dialog.mobile-menu-dialog[open]:where(:not([data-closing]))::backdrop {
   padding-block: clamp(13px, 2svh, 21px);
   border-bottom: 1px solid var(--border);
   transition: border-color 240ms var(--ease-soft);
+}
+
+.mobile-menu-item a::before {
+  position: absolute;
+  inset: 0 -14px;
+  z-index: -1;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgb(49 215 255 / 9%), transparent 85%);
+  content: "";
+  opacity: 0;
+  transition: opacity 240ms var(--ease-soft);
 }
 
 .mobile-menu-item:first-child a {
@@ -2480,27 +2492,47 @@ dialog.mobile-menu-dialog[open]:where(:not([data-closing]))::backdrop {
   transition: transform 280ms var(--ease-soft);
 }
 
-.mobile-menu-item a:is(:hover, :focus-visible) {
+.mobile-menu-item a:is(:hover, :focus-visible),
+.mobile-menu-item a[aria-current="location"] {
   border-bottom-color: color-mix(in oklab, var(--accent-ink) 55%, var(--border));
 }
 
-.mobile-menu-item a:is(:hover, :focus-visible) .mobile-menu-index {
+.mobile-menu-item a:is(:hover, :focus-visible)::before {
+  opacity: 0.6;
+}
+
+.mobile-menu-item a[aria-current="location"]::before {
   opacity: 1;
 }
 
-.mobile-menu-item a:is(:hover, :focus-visible) .mobile-menu-label {
+.mobile-menu-item a:is(:hover, :focus-visible) .mobile-menu-index,
+.mobile-menu-item a[aria-current="location"] .mobile-menu-index {
+  opacity: 1;
+}
+
+.mobile-menu-item a:is(:hover, :focus-visible) .mobile-menu-label,
+.mobile-menu-item a[aria-current="location"] .mobile-menu-label {
   color: var(--accent-ink);
   transform: translateX(8px);
 }
 
-.mobile-menu-item a:is(:hover, :focus-visible) .mobile-menu-arrow {
+.mobile-menu-item a:is(:hover, :focus-visible) .mobile-menu-arrow,
+.mobile-menu-item a[aria-current="location"] .mobile-menu-arrow {
   border-color: var(--brand-accent);
   color: var(--on-accent);
   background: var(--brand-accent);
 }
 
-.mobile-menu-item a:is(:hover, :focus-visible) .mobile-menu-arrow svg {
+.mobile-menu-item a:is(:hover, :focus-visible) .mobile-menu-arrow svg,
+.mobile-menu-item a[aria-current="location"] .mobile-menu-arrow svg {
   transform: translate(2px, -2px);
+}
+
+@media (forced-colors: active) {
+  .mobile-menu-item a[aria-current="location"] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
 }
 
 .mobile-menu-footer {

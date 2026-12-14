@@ -24,6 +24,26 @@ const mobileNavLinks = [
   { href: "#faq", label: "FAQ" },
 ] as const;
 
+const trackedSectionHrefs = [
+  ...mobileNavLinks.map(({ href }) => href),
+  "#contact",
+] as const;
+
+function detectActiveSection() {
+  if (typeof window === "undefined") return "";
+  const anchorLine = Math.min(window.innerHeight * 0.38, 320);
+  let current = "";
+  for (const href of trackedSectionHrefs) {
+    const element = document.getElementById(href.slice(1));
+    if (!element) continue;
+    const rect = element.getBoundingClientRect();
+    if (rect.top <= anchorLine) {
+      current = href;
+    }
+  }
+  return current;
+}
+
 let supportsDisplayTransition: boolean | undefined;
 
 function canTransitionDisplay() {
@@ -56,7 +76,9 @@ function supportsTopLayerExit() {
 
 export function SiteHeader() {
   const menuDialog = useRef<HTMLDialogElement>(null);
+  const clickLockUntil = useRef(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
   const [compact, setCompact] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
@@ -66,13 +88,29 @@ export function SiteHeader() {
     let frame = 0;
     function update() {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => setCompact(window.scrollY > 120));
+      frame = requestAnimationFrame(() => {
+        setCompact(window.scrollY > 120);
+        if (performance.now() >= clickLockUntil.current) {
+          setActiveSection(detectActiveSection());
+        }
+      });
+    }
+    function syncFromHash() {
+      const hash = window.location.hash;
+      if ((trackedSectionHrefs as readonly string[]).includes(hash)) {
+        setActiveSection(hash);
+      } else if (hash === "#top" || hash === "") {
+        setActiveSection(detectActiveSection());
+      }
     }
     update();
+    syncFromHash();
     window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("hashchange", syncFromHash);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", update);
+      window.removeEventListener("hashchange", syncFromHash);
     };
   }, []);
 
@@ -99,6 +137,9 @@ export function SiteHeader() {
   const openMenu = useCallback(() => {
     const dialog = menuDialog.current;
     if (!dialog || dialog.open) return;
+    if (performance.now() >= clickLockUntil.current) {
+      setActiveSection(detectActiveSection());
+    }
     dialog.removeAttribute("data-closing");
     dialog.showModal();
     setMenuOpen(true);
@@ -144,6 +185,8 @@ export function SiteHeader() {
     href: string,
   ) {
     event.preventDefault();
+    clickLockUntil.current = performance.now() + 900;
+    setActiveSection(href === "#top" ? "" : href);
     await closeMenu();
 
     const reduceMotion = window.matchMedia(
@@ -278,6 +321,9 @@ export function SiteHeader() {
                   >
                     <a
                       href={href}
+                      aria-current={
+                        activeSection === href ? "location" : undefined
+                      }
                       onClick={(event) => void handleSectionLink(event, href)}
                     >
                       <span className="mobile-menu-index" aria-hidden="true">

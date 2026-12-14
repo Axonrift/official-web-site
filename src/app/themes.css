@@ -199,6 +199,9 @@
 :root[data-theme="light"] .mobile-menu-art {
   color: rgb(16 42 58 / 13%);
 }
+:root[data-theme="light"] .mobile-menu-item a::before {
+  background: linear-gradient(90deg, rgb(0 109 133 / 9%), transparent 85%);
+}
 :root[data-theme="light"] .mobile-menu-trigger {
   --accent-ink: #006d85;
 }
