@@ -32,9 +32,9 @@
   padding: 10px 12px 10px 22px;
   border: 1px solid rgb(165 178 186 / 16%);
   border-radius: 999px;
-  background: rgb(18 26 33 / 88%);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  /* Near-opaque instead of a backdrop blur: a blur on this fixed bar is
+     recomputed on every scroll frame. */
+  background: rgb(18 26 33 / 92%);
   pointer-events: auto;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
   transition:
@@ -158,108 +158,6 @@
   transform: translate(2px, -2px);
 }
 
-/* Each object has separate entrance, ambient, and pointer transform layers. */
-.geometric-field {
-  position: relative;
-  width: 112%;
-  height: clamp(250px, 59svh, 500px);
-  margin-left: 0;
-  touch-action: pan-y;
-}
-
-.field-grid {
-  position: absolute;
-  inset: -12%;
-  background-image:
-    linear-gradient(rgb(49 215 255 / 6%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(49 215 255 / 6%) 1px, transparent 1px);
-  background-size: 52px 52px;
-  mask-image: radial-gradient(ellipse, #000 15%, transparent 70%);
-}
-
-.field-coordinate {
-  position: absolute;
-  top: -30px;
-  left: 18%;
-  color: var(--subtle);
-  font: 9px var(--mono);
-  letter-spacing: 0.1em;
-}
-
-.field-object {
-  position: absolute;
-  left: calc(var(--x) * 1%);
-  top: calc(var(--y) * 1%);
-  width: var(--size);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-}
-
-.object-drift {
-  width: 100%;
-  height: 100%;
-}
-
-.object-shape {
-  width: 100%;
-  height: 100%;
-  fill: currentColor;
-  overflow: visible;
-  transform: rotate(var(--rotation));
-  transform-origin: center;
-  filter: drop-shadow(0 12px 15px rgb(0 0 0 / 12%));
-}
-
-.object-cyan {
-  color: var(--brand-accent);
-}
-
-.object-cyan-dark {
-  color: #157a94;
-}
-
-.object-slate {
-  color: #2e4555;
-}
-
-.object-paper {
-  color: #d8e6ec;
-}
-
-.object-facet {
-  fill: #000;
-  opacity: 0.13;
-}
-
-.field-caption {
-  position: absolute;
-  bottom: -59px;
-  left: 12%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 10px;
-}
-
-.field-caption .dot {
-  width: 4px;
-  height: 4px;
-}
-
-.hero-capabilities {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hero-capabilities li + li::before {
-  margin-right: 17px;
-  color: var(--brand-accent);
-  content: "/";
-  font-size: 10px;
-}
-
 .point-of-view {
   margin-top: 64px;
   scroll-margin-top: 100px;
@@ -275,6 +173,8 @@
   border-radius: var(--card-radius);
   background: var(--surface);
   transform-origin: top center;
+  /* Its own layer, so the GSAP scroll scrub doesn't repaint it every tick. */
+  will-change: transform, opacity;
 }
 
 .perspective-copy {
@@ -1129,7 +1029,6 @@
     rgb(18 26 33 / 70%) 0%,
     rgb(11 17 22 / 85%) 100%
   );
-  backdrop-filter: blur(20px);
   box-shadow: 0 20px 48px -24px rgb(0 0 0 / 50%);
   transition:
     border-color 300ms var(--ease-soft),
@@ -1639,11 +1538,6 @@
     width: 110px;
   }
 
-  .geometric-field {
-    transform: scale(0.88);
-    transform-origin: center;
-  }
-
   .testimonial-stage {
     padding: 38px 40px;
   }
@@ -1770,27 +1664,6 @@
 
   .mobile-menu nav a:last-child {
     color: var(--brand-accent);
-  }
-
-  .hero-art {
-    width: min(100%, 500px);
-  }
-
-  .geometric-field {
-    width: 100%;
-    height: clamp(190px, 30svh, 420px);
-  }
-
-  .field-object {
-    width: calc(var(--size) * 0.9);
-  }
-
-  .field-caption {
-    bottom: -60px;
-  }
-
-  .hero-capabilities li + li::before {
-    margin-right: 12px;
   }
 
   .perspective-panel {
@@ -1998,71 +1871,6 @@
 }
 
 @media (max-width: 720px) {
-  .hero-art {
-    width: min(100%, 410px);
-    overflow: clip;
-    pointer-events: none;
-  }
-
-  .geometric-field {
-    height: clamp(260px, 72vw, 320px);
-  }
-
-  .field-grid {
-    inset: 0;
-    background-size: 36px 36px;
-    background-position: center;
-  }
-
-  .field-object:not([data-mobile-shape]) {
-    display: none;
-  }
-
-  .field-object[data-mobile-shape="mark"] {
-    left: 50%;
-    top: 50%;
-    width: min(38%, 148px);
-  }
-
-  .field-object[data-mobile-shape="ring"] {
-    left: 21%;
-    top: 22%;
-    width: min(11%, 44px);
-  }
-
-  .field-object[data-mobile-shape="angle"] {
-    left: 82%;
-    top: 36%;
-    width: min(10.5%, 42px);
-  }
-
-  .field-object[data-mobile-shape="tile"] {
-    left: 34%;
-    top: 86%;
-    width: min(7.5%, 29px);
-  }
-
-  .field-coordinate {
-    top: -24px;
-    left: 10%;
-    font-size: 8px;
-  }
-
-  .field-caption {
-    bottom: -38px;
-    left: 12%;
-    font-size: 9px;
-  }
-
-  .hero-capabilities {
-    gap: 12px;
-    font-size: 11px;
-  }
-
-  .hero-capabilities li + li::before {
-    margin-right: 12px;
-  }
-
   .point-of-view {
     margin-top: 45px;
   }
@@ -2292,20 +2100,6 @@
 }
 
 @media (max-width: 480px) {
-  .hero .eyebrow {
-    max-width: 34ch;
-    font-size: 9px;
-  }
-
-  .hero-capabilities {
-    gap: 10px;
-    font-size: 10px;
-  }
-
-  .hero-capabilities li + li::before {
-    margin-right: 10px;
-  }
-
   .perspective-copy h2 {
     font-size: 34px;
   }

@@ -11,7 +11,7 @@
   --contact-action-ink: var(--on-accent);
   --contact-error: #ffb4ab;
   --border-strong: #415663;
-  --header: rgb(18 26 33 / 88%);
+  --header: rgb(18 26 33 / 92%);
   --header-compact: rgb(18 26 33 / 94%);
   --header-border: rgb(165 178 186 / 16%);
   --surface-hover: #15212a;
@@ -19,11 +19,7 @@
   --badge: #101b23;
   --badge-ink: #c4d3db;
   --footer: #0c141a;
-  --object-cyan: #31d7ff;
-  --object-cyan-dark: #157a94;
-  --object-slate: #2e4555;
-  --object-paper: #d8e6ec;
-  --grid-line: rgb(49 215 255 / 6%);
+  --hero-select: #31d7ff;
 }
 
 :root[data-theme="light"] {
@@ -46,7 +42,7 @@
   --contact-action-ink: var(--on-accent);
   --contact-error: #b3261e;
   --border-strong: #a8bcc9;
-  --header: rgb(255 255 255 / 90%);
+  --header: rgb(255 255 255 / 93%);
   --header-compact: rgb(255 255 255 / 96%);
   --header-border: rgb(61 99 122 / 20%);
   --surface-hover: #eef6f9;
@@ -54,11 +50,7 @@
   --badge: #e5edf2;
   --badge-ink: #3c5666;
   --footer: #eaf1f5;
-  --object-cyan: #08a8cd;
-  --object-cyan-dark: #006d85;
-  --object-slate: #b4c8d3;
-  --object-paper: #334d5d;
-  --grid-line: rgb(16 74 94 / 10%);
+  --hero-select: #08a8cd;
 }
 
 .wordmark-auto image {
@@ -81,7 +73,6 @@
   color: var(--accent-ink);
 }
 .quiet-link:is(:hover, :focus-visible),
-.hero-scroll:is(:hover, :focus-visible),
 .footer-links a:is(:hover, :focus-visible),
 .footer-bottom .quiet-link:is(:hover, :focus-visible),
 .faq-item summary:is(:hover, :focus-visible) {
@@ -104,9 +95,6 @@
 }
 .service:is(:hover, :focus-within) {
   border-top-color: var(--accent-ink);
-}
-.hero-capabilities li + li::before {
-  color: var(--accent-ink);
 }
 .process-grid article::before {
   border-color: var(--accent-ink);
@@ -191,25 +179,7 @@
   background: var(--accent-ink);
 }
 
-.object-cyan {
-  color: var(--object-cyan);
-}
-.object-cyan-dark {
-  color: var(--object-cyan-dark);
-}
-.object-slate {
-  color: var(--object-slate);
-}
-.object-paper {
-  color: var(--object-paper);
-}
-.field-grid {
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-}
-/* Keep both canvas effects legible in light mode. */
-:root[data-theme="light"] .hero-pattern,
+/* Keep the hands canvas legible in light mode. */
 :root[data-theme="light"] .hands-art {
   filter: invert(1) hue-rotate(180deg);
 }

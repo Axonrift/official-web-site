@@ -20,7 +20,6 @@ export function ProjectArtwork({
           fill
           sizes="(min-width: 900px) 55vw, 100vw"
           className="project-cover-image"
-          priority
         />
       ) : kind === "mobile" ? (
         <Image
