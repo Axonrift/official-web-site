@@ -5,25 +5,8 @@ import {
   contactPhone,
   navigation,
   services,
+  socialLinks,
 } from "@/content/home";
-
-const socialLinks = [
-  {
-    label: "LinkedIn",
-    icon: "linkedin",
-    href: "https://www.linkedin.com/company/axonrift",
-  },
-  {
-    label: "Facebook",
-    icon: "facebook",
-    href: "https://www.facebook.com/profile.php?id=61597005831223",
-  },
-  {
-    label: "Instagram",
-    icon: "instagram",
-    href: "https://www.instagram.com/axonrift.dev?lqvp=cDUzYndpY2c5ZXRn",
-  },
-] as const;
 
 export function SiteFooter() {
   return (
