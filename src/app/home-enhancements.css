@@ -2427,14 +2427,14 @@ dialog.mobile-menu-dialog[open]:where(:not([data-closing]))::backdrop {
   grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  padding-block: clamp(13px, 2svh, 21px);
+  padding: clamp(13px, 2svh, 21px) 10px;
   border-bottom: 1px solid var(--border);
   transition: border-color 240ms var(--ease-soft);
 }
 
 .mobile-menu-item a::before {
   position: absolute;
-  inset: 0 -14px;
+  inset: 0;
   z-index: -1;
   border-radius: 4px;
   background: linear-gradient(90deg, rgb(49 215 255 / 9%), transparent 85%);
