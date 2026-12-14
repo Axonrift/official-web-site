@@ -5,9 +5,39 @@ export const navigation = [
   { href: "#process", label: "How we work" },
 ] as const;
 
+export type HeroTone = "faint" | "dim" | "accent";
+
+/**
+ * A headline row is words and at most one cycling word that a collaborator
+ * cursor re-types. The first cycle word is the rendered default.
+ */
+export type HeroToken =
+  | { text: string; tone?: HeroTone }
+  | { cycle: readonly string[]; tone?: HeroTone; cursor: string };
+
+const heroTitle: HeroToken[][] = [
+  [
+    { text: "A", tone: "faint" },
+    { text: "great", tone: "dim" },
+    { text: "product" },
+  ],
+  [
+    { text: "is the result" },
+    { text: "of", tone: "dim" },
+  ],
+  [
+    { text: "great" },
+    {
+      cycle: ["questions", "design", "code", "teamwork"],
+      tone: "accent",
+      cursor: "Axonrift",
+    },
+  ],
+];
+
 export const hero = {
   eyebrow: "A software studio. A different perspective.",
-  title: ["The right software", "starts with", "your problem."] as const,
+  title: heroTitle,
   description:
     "Tell us what’s slowing you down or what you want to launch. We’ll help you figure out what to build, then design and develop it with you.",
 };

@@ -352,6 +352,13 @@ const smooth = (a: number, b: number, x: number) => {
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3)
 
+/** True for "transparent" and #rgba / #rrggbbaa colours with zero alpha. */
+const isTransparent = (color: string) =>
+    /^(transparent|#[0-9a-f]{3}0|#[0-9a-f]{6}00)$/i.test(color.trim())
+
+/** Shimmer and drift read fine at 60 fps; skip extra frames on 120/144 Hz screens. */
+const MIN_FRAME_MS = 1000 / 60 - 2
+
 // Alpha per tone 0–8: dark at tone 1, mid at tone 4.5, full at tone 8, on
 // one eased curve so the lit tops read near-white as in the still.
 function toneTable(dark: number, mid: number) {
@@ -589,10 +596,8 @@ function __OriginkitBase_CipherReach({
     useEffect(() => {
         const root = rootRef.current
         const canvas = canvasRef.current
-        console.log("[CipherReach] mount", { root: !!root, canvas: !!canvas })
         if (!root || !canvas) return
         const ctx = canvas.getContext("2d")
-        console.log("[CipherReach] ctx", !!ctx)
         if (!ctx) return
 
         let W = 0
@@ -604,7 +609,6 @@ function __OriginkitBase_CipherReach({
             dpr = Math.min(2, window.devicePixelRatio || 1)
             canvas.width = Math.max(1, Math.round(W * dpr))
             canvas.height = Math.max(1, Math.round(H * dpr))
-            console.log("[CipherReach] measure", { W, H, dpr })
         }
         measure()
         const ro = new ResizeObserver(measure)
@@ -613,9 +617,13 @@ function __OriginkitBase_CipherReach({
         let visible = false
         let buildStart = -1
         let inViewArea = false
+        // Declared ahead of the observer, which restarts the loop on re-entry.
+        let raf = 0
+        let frame: FrameRequestCallback = () => {}
 
         const io = new IntersectionObserver((entries) => {
             visible = entries[entries.length - 1].isIntersecting
+            if (visible && !raf) raf = requestAnimationFrame(frame)
         })
         io.observe(root)
 
@@ -656,7 +664,6 @@ function __OriginkitBase_CipherReach({
         let cycT = 0
         let gapT = 0
         let last = -1
-        let raf = 0
         const waves: Wave[] = []
         // Pointer in CSS px; `sx/sy` trail it.
         const ptr = { x: 0, y: 0, sx: 0, sy: 0, inside: false, over: 0, gap: 0, press: false }
@@ -686,12 +693,19 @@ function __OriginkitBase_CipherReach({
         pointerTarget.addEventListener("pointerleave", onLeave)
         if (!patternOnly) pointerTarget.addEventListener("pointerdown", onDown)
 
-        const frame = (now: number) => {
-            raf = requestAnimationFrame(frame)
-            if (!visible || W < 2 || H < 2 || (patternOnly && !ptr.inside && ptr.over <= 0.002)) {
+        frame = (now: number) => {
+            // Offscreen, the loop stops entirely; the observer restarts it.
+            if (!visible) {
+                raf = 0
                 last = -1
                 return
             }
+            raf = requestAnimationFrame(frame)
+            if (W < 2 || H < 2 || (patternOnly && !ptr.inside && ptr.over <= 0.002)) {
+                last = -1
+                return
+            }
+            if (last >= 0 && now - last < MIN_FRAME_MS) return
             let dt = last < 0 ? 0 : (now - last) / 1000
             last = now
             if (dt > 1 / 20) dt = 1 / 20
@@ -838,8 +852,11 @@ function __OriginkitBase_CipherReach({
                 atlasKey = aKey
                 atlas = buildAtlas(slot, fontPx, p.glyphColor, p.accent)
             }
+            // A fully transparent dot layer is skipped: compositing it is a
+            // full-canvas draw every frame for nothing.
+            const showDots = !isTransparent(look.dotColor)
             const dKey = [canvas.width, canvas.height, cell.toFixed(4), ox.toFixed(2), oy.toFixed(2), look.dotColor, dotPx, dpr].join("|")
-            if (dKey !== dotKey || !dots) {
+            if (showDots && (dKey !== dotKey || !dots)) {
                 dotKey = dKey
                 dots = document.createElement("canvas")
                 dots.width = canvas.width
@@ -863,7 +880,7 @@ function __OriginkitBase_CipherReach({
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
             ctx.globalAlpha = 1
             ctx.clearRect(0, 0, W, H)
-            ctx.drawImage(dots, 0, 0, W, H)
+            if (showDots && dots) ctx.drawImage(dots, 0, 0, W, H)
 
             drawPointerGlow()
 
@@ -1177,6 +1194,5 @@ const __originkitPresetProps = {
 };
 
 export default function CipherReach(props: CipherReachProps) {
-    console.log("[CipherReach] RENDER called")
     return <__OriginkitBase_CipherReach {...__originkitPresetProps} {...props} />;
 }

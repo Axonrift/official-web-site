@@ -4,7 +4,6 @@ import { useEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { enableSmoothWheel } from "@/lib/smooth-wheel";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -69,87 +68,32 @@ export function PageMotion({ children }: { children: ReactNode }) {
           motion: "(prefers-reduced-motion: no-preference)",
           desktop: "(min-width: 941px)",
           wide: "(min-width: 721px)",
-          finePointer: "(hover: hover) and (pointer: fine)",
         },
         (context) => {
-          const { reduce, wide, finePointer } = context.conditions ?? {};
+          const { reduce, wide } = context.conditions ?? {};
           const container = root.current;
           if (reduce || !container) return;
-          const disableSmoothWheel = finePointer ? enableSmoothWheel() : undefined;
 
+          // The hero entrance is pure CSS (globals.css) so it starts at first
+          // paint instead of waiting for the whole page to hydrate.
           const hero = container.querySelector<HTMLElement>(".hero");
-          if (
-            hero &&
-            hero.getBoundingClientRect().bottom > 0 &&
-            (!window.location.hash ||
-              ["#top", "#main"].includes(window.location.hash))
-          ) {
-            gsap
-              .timeline({ defaults: { ease: "power3.out" } })
-              .from(".header-bar", {
-                opacity: 0,
-                y: -14,
-                filter: "blur(10px)",
-                duration: 0.7,
-                clearProps: "transform,opacity,filter",
-              })
-              .from("[data-hero-eyebrow]", {
-                opacity: 0,
-                y: 12,
-                filter: "blur(8px)",
-                duration: 0.6,
-                clearProps: "transform,opacity,filter",
-              }, 0.1)
-              .from(
-                "[data-hero-line]",
-                {
-                  opacity: 0,
-                  y: 32,
-                  filter: "blur(10px)",
-                  duration: 0.9,
-                  stagger: 0.08,
-                  clearProps: "transform,opacity,filter",
-                },
-                0.15,
-              )
-              .from(
-                "[data-hero-detail]",
-                {
-                  opacity: 0,
-                  y: 16,
-                  filter: "blur(8px)",
-                  duration: 0.7,
-                  stagger: 0.08,
-                  clearProps: "transform,opacity,filter",
-                },
-                0.35,
-              )
-              .from(
-                "[data-hero-art]",
-                {
-                  opacity: 0,
-                  scale: 0.92,
-                  rotation: -4,
-                  filter: "blur(12px)",
-                  duration: 1.1,
-                  clearProps: "transform,opacity,filter",
-                },
-                0.15,
-              );
-          }
 
-          const heroPattern = hero?.querySelector<HTMLElement>(".hero-pattern-layer");
-          if (hero && heroPattern) {
-            gsap.to(heroPattern, {
-              yPercent: wide ? 30 : 22,
-              opacity: 0.35,
-              ease: "none",
-              scrollTrigger: {
-                trigger: hero,
-                start: "top top",
-                end: "bottom top",
-                scrub: true,
-              },
+          // An idle drift keeps the cursor alive; it only runs while the hero is visible.
+          if (hero?.querySelector("[data-hero-cursor]")) {
+            const drift = gsap.to("[data-hero-cursor] > *", {
+              x: 6,
+              y: -4,
+              duration: 2.4,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+              paused: true,
+            });
+            ScrollTrigger.create({
+              trigger: hero,
+              start: "top bottom",
+              end: "bottom top",
+              onToggle: (self) => (self.isActive ? drift.play() : drift.pause()),
             });
           }
 
@@ -261,10 +205,7 @@ export function PageMotion({ children }: { children: ReactNode }) {
 
           return () => {
             active = false;
-            disableSmoothWheel?.();
             // A media change can interrupt a scrub before it reaches its resting styles.
-            heroPattern?.style.removeProperty("transform");
-            heroPattern?.style.removeProperty("opacity");
             perspectivePanel?.style.removeProperty("transform");
             perspectivePanel?.style.removeProperty("opacity");
             container.removeEventListener("focusin", revealFocusedContent);
