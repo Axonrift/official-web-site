@@ -121,7 +121,7 @@ export const socialLinks = [
   {
     label: "Instagram",
     icon: "instagram",
-    href: "https://www.instagram.com/axonrift.dev?lqvp=cDUzYndpY2c5ZXRn",
+    href: "https://www.instagram.com/axonrift.dev",
   },
 ] as const;
 
