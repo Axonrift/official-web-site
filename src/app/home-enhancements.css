@@ -2361,12 +2361,6 @@ dialog.mobile-menu-dialog[open]:where(:not([data-closing]))::backdrop {
     transform 300ms var(--ease-soft);
 }
 
-.mobile-menu-close:is(:hover, :focus-visible) {
-  border-color: var(--accent-ink);
-  background: var(--elevated);
-  transform: rotate(90deg);
-}
-
 .menu-close-symbol {
   position: relative;
   display: block;
