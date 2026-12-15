@@ -58,9 +58,19 @@ export function InquiryForm() {
     const company = String(form.get("company") ?? "").trim();
     const budget = String(form.get("budget") ?? "").trim();
     const currency = budget ? String(form.get("currency") ?? "USD") : "";
+    const website = String(form.get("website") ?? "").trim();
     const selected = form.getAll("services");
     const selectedTopics = inquiryTopics.filter(({ id }) => selected.includes(id));
     const services = selectedTopics.map(({ topic }) => topic);
+    if (website) {
+      formElement.reset();
+      setTopics([]);
+      setSendState("success");
+      setSendStatus(
+        "Thanks! Your message has been sent. We’ll be in touch soon.",
+      );
+      return;
+    }
     if (!name || !email || !message) {
       setSendState("error");
       setSendStatus("Please enter your name, email, and message.");
@@ -87,6 +97,7 @@ export function InquiryForm() {
             budget,
             services,
             message,
+            website,
           }),
         })
           .then((res) => res.ok)
@@ -157,6 +168,17 @@ export function InquiryForm() {
       aria-busy={isSending}
       onSubmit={sendInquiry}
     >
+      <div className="inquiry-hp" aria-hidden="true">
+        <label>
+          Website
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+          />
+        </label>
+      </div>
       <fieldset
         className="inquiry-section inquiry-project"
         disabled={isSending}
