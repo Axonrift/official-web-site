@@ -202,12 +202,12 @@ export async function POST(request: Request) {
   const currency = ALLOWED_CURRENCIES.has(rawCurrency) ? rawCurrency : "USD";
   const services = Array.isArray(body.services)
     ? body.services
-        .slice(0, 10)
-        .filter((item): item is string => typeof item === "string")
-        .map((item) => item.trim().slice(0, 60))
-        .filter(Boolean)
-        .join(", ")
-        .slice(0, 300)
+      .slice(0, 10)
+      .filter((item): item is string => typeof item === "string")
+      .map((item) => item.trim().slice(0, 60))
+      .filter(Boolean)
+      .join(", ")
+      .slice(0, 300)
     : readField(body.services, 300);
 
   if (!name || !email || !message || !EMAIL_PATTERN.test(email)) {
