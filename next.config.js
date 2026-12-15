@@ -2,11 +2,11 @@ const isProd = process.env.NODE_ENV === "production";
 
 const cspDirectives = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
+  `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"} https://va.vercel-scripts.com`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self' https://api.emailjs.com https://vitals.vercel-insights.com https://va.vercel-scripts.com",
+  `connect-src 'self'${isProd ? "" : " ws: wss:"} https://api.emailjs.com https://vitals.vercel-insights.com https://va.vercel-scripts.com`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self' mailto:",
