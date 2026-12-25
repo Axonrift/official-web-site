@@ -10,6 +10,7 @@ import { Services } from "@/components/home/services";
 import { PageMotion } from "@/components/page-motion";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { Snowfall } from "@/components/snowfall";
 import { contactEmail, contactLocation, contactPhone } from "@/content/home";
 import { site } from "@/lib/site";
 
@@ -84,6 +85,7 @@ export default function HomePage() {
         <Contact />
       </main>
       <SiteFooter />
+      <Snowfall />
     </PageMotion>
   );
 }
